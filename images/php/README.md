@@ -32,7 +32,7 @@ Every tag is `<upstream-minor>-<target>-<version>`. There is no bare tag and `la
 
 All four are built from one multi-target
 [Dockerfile](https://github.com/gustavofreze/docker-images/blob/main/images/php/8.5/Dockerfile), pinned to
-`php:8.5.12-fpm-alpine3.24`. Every tool it adds is pinned there too.
+`php:8.5.13-fpm-alpine3.24`. Every tool it adds is pinned there too.
 
 ## Image variants
 
