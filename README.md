@@ -60,7 +60,7 @@ docker-images/
 │   └── python.yaml
 ├── .trivy/                         # the same acceptance for Trivy, which names them differently
 │   └── python.yaml
-├── docs/diagrams/                  # README diagrams: the HTML source and the SVG exported from it
+├── docs/diagrams/                  # README diagrams: the TOML spec, and the HTML page and SVG built from it
 ├── scripts/
 │   ├── smoke-lib.sh                # shared host-side smoke helpers every family sources
 │   ├── bump-build-unit.sh          # moves a build unit VERSION and every tag and pin its README names
@@ -280,8 +280,8 @@ version is written once, in `docker-compose.yml`, where Dependabot tracks it. Ev
 written down with its justification and its date: `.hadolint.yaml`, `.dive-ci`, `.dive-ci-shadowed`, and the CIS
 exemptions beside the audit runner in the `Makefile`.
 
-Sources of the diagrams: [docker-images-targets.html](docs/diagrams/docker-images-targets.html),
-[docker-images-gate.html](docs/diagrams/docker-images-gate.html).
+Sources of the diagrams: [docker-images-targets.toml](docs/diagrams/docker-images-targets.toml),
+[docker-images-gate.toml](docs/diagrams/docker-images-gate.toml).
 
 A finding that cannot be fixed locally is disclosed, not hidden. The family publishes an
 [OpenVEX](https://openvex.dev) analysis as a cosign attestation next to every image, and `affected` statements are

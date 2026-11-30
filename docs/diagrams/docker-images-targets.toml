@@ -1,0 +1,112 @@
+# docker-images targets: the four targets every image family ships from one Dockerfile, and what consumes each one.
+# Content from the php, python and rust Dockerfiles and scripts/discover-images.sh (the four published targets).
+# Build: python3 ~/.claude/skills/arch-diagrams/scripts/build.py docs/diagrams/docker-images-targets.toml
+
+[diagram]
+name = "docker-images-targets"
+layout = "context"
+theme = "default"
+title = "Image family targets"
+eyebrow = "docker-images · targets"
+description = """The four targets every image family ships from one Dockerfile and what consumes each one: the builder \
+and the runtime make the production image of a project, the development target is the base of its local environment, \
+and the cli target runs its Makefile commands."""
+
+[[captions]]
+text = "Dependencies"
+row = 0
+col = 0
+
+[[captions]]
+text = "Callers"
+row = 0
+col = 2
+
+[[containers]]
+name = "Image family"
+style = "focal"
+kind = "image set"
+subtitle = "php, python, rust: one Dockerfile each"
+rows = [0, 3]
+cols = [1, 1]
+
+[[cards]]
+name = "Upstream image"
+kind = "image set"
+note = ["Exact patch and distro,", "never a moving tag"]
+row = 0
+col = 0
+
+[[cards]]
+name = "builder"
+note = "Toolchain for the build stage, non-root"
+row = 0
+col = 1
+
+[[cards]]
+name = "runtime"
+note = "Production base, non-root"
+row = 1
+col = 1
+
+[[cards]]
+name = "development"
+note = "Built FROM runtime, plus local tooling"
+row = 2
+col = 1
+
+[[cards]]
+name = "cli"
+note = "One-shot tooling, runs as root"
+row = 3
+col = 1
+
+[[cards]]
+name = "Production image"
+kind = "container"
+note = ["Compiled in the builder,", "shipped on the runtime"]
+rows = [0, 1]
+col = 2
+
+[[cards]]
+name = "Local environment"
+tech = "docker"
+kind = "workstation"
+note = "Compose, mounted code"
+row = 2
+col = 2
+
+[[cards]]
+name = "Makefile commands"
+kind = "cli"
+note = "Lint, test, one-shot runs"
+row = 3
+col = 2
+
+[[links]]
+from = "Upstream image"
+to = "Image family"
+label = "Pinned FROM"
+
+[[links]]
+from = "builder"
+to = "Production image"
+label = "COPY --from"
+
+[[links]]
+from = "runtime"
+to = "Production image"
+label = "FROM"
+
+[[links]]
+from = "development"
+to = "Local environment"
+label = "FROM"
+
+[[links]]
+from = "cli"
+to = "Makefile commands"
+label = "docker run"
+
+[legend]
+items = [["focal", "Image family"], ["card", "Outside this repository"], ["req", "Build or run dependency"]]
