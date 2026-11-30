@@ -18,10 +18,10 @@ and a `cli` tooling image a project Makefile invokes.
 
 | Tag                       | Alias               | Purpose                                                           |
 |:--------------------------|:--------------------|:------------------------------------------------------------------|
-| `1.100-runtime-1.0.1`     | `1.100-runtime`     | Production base for a static binary. No toolchain, no shell kit.  |
-| `1.100-development-1.0.1` | `1.100-development` | Local development and Dev Containers: runtime plus the toolchain. |
-| `1.100-builder-1.0.1`     | `1.100-builder`     | Cargo and the musl toolchain for the builder stage of an image.   |
-| `1.100-cli-1.0.1`         | `1.100-cli`         | Makefile tooling: Cargo, Clippy, rustfmt, git, bash, curl.        |
+| `1.100-runtime-1.0.2`     | `1.100-runtime`     | Production base for a static binary. No toolchain, no shell kit.  |
+| `1.100-development-1.0.2` | `1.100-development` | Local development and Dev Containers: runtime plus the toolchain. |
+| `1.100-builder-1.0.2`     | `1.100-builder`     | Cargo and the musl toolchain for the builder stage of an image.   |
+| `1.100-cli-1.0.2`         | `1.100-cli`         | Makefile tooling: Cargo, Clippy, rustfmt, git, bash, curl.        |
 
 Every tag is `<upstream-minor>-<target>-<version>`. There is no bare tag and `latest` is forbidden.
 
@@ -83,19 +83,19 @@ A project consumes the base in two thin files and adds only its own dependencies
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM gustavofreze/rust:1.100-development-1.0.1
+FROM gustavofreze/rust:1.100-development-1.0.2
 COPY ./ /app
 ```
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM gustavofreze/rust:1.100-builder-1.0.1 AS builder
+FROM gustavofreze/rust:1.100-builder-1.0.2 AS builder
 COPY Cargo.toml Cargo.lock ./
 RUN cargo fetch --locked
 COPY ./ ./
 RUN cargo build --release --locked --offline
 
-FROM gustavofreze/rust:1.100-runtime-1.0.1
+FROM gustavofreze/rust:1.100-runtime-1.0.2
 COPY --from=builder --chown=app:app /app/target/release/your-application /app/your-application
 CMD ["/app/your-application"]
 ```
@@ -110,7 +110,7 @@ The `development` target is the image a Dev Container runs, with the project mou
 
 ```json
 {
-    "image": "gustavofreze/rust:1.100-development-1.0.1",
+    "image": "gustavofreze/rust:1.100-development-1.0.2",
     "remoteUser": "app"
 }
 ```
@@ -122,13 +122,13 @@ The `cli` image is invoked directly and never appears in a Dockerfile.
 To lint the code, run:
 
 ```shell
-docker run --rm -v "$(pwd)":/app gustavofreze/rust:1.100-cli-1.0.1 cargo clippy --all-targets -- -D warnings
+docker run --rm -v "$(pwd)":/app gustavofreze/rust:1.100-cli-1.0.2 cargo clippy --all-targets -- -D warnings
 ```
 
 To check the formatting, run:
 
 ```shell
-docker run --rm -v "$(pwd)":/app gustavofreze/rust:1.100-cli-1.0.1 cargo fmt --check
+docker run --rm -v "$(pwd)":/app gustavofreze/rust:1.100-cli-1.0.2 cargo fmt --check
 ```
 
 The rules that hold across every family live in the
@@ -157,7 +157,7 @@ exemption of any kind. Every scan in the gate runs bare, and what it reports is 
 To scan a tag yourself, run:
 
 ```shell
-trivy image gustavofreze/rust:1.100-runtime-1.0.1
+trivy image gustavofreze/rust:1.100-runtime-1.0.2
 ```
 
 ## License

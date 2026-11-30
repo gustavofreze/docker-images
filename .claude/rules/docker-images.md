@@ -352,8 +352,8 @@ simplifying an instruction: each item below is load bearing, and the build or th
   constraint, so only `--upgrade` moves it. The line sits in each stage built directly on an upstream
   base, which is the `builder` and `runtime` of php and python and the `builder` and `rootfs` of rust, and every
   other target inherits the result through its parent stage. Each family names the packages its own
-  base actually ships, so php names `brotli-libs curl libcrypto3 libcurl libssl3 openssl zlib`, python
-  names `libcrypto3 libssl3 libuuid zlib` and rust names `zlib`: adding `openssl` or `curl` to python would install a
+  base actually ships, so php names `brotli-libs curl libcrypto3 libcurl libssl3 libxml2 openssl zlib`, python
+  names `libcrypto3 libssl3 libuuid zlib` and rust names `libcrypto3 libssl3 zlib`: adding `openssl` or `curl` to python would install a
   binary that base does not carry, and php carries no util-linux package to name. The python `builder` names libuuid and zlib
   alone, because `openssl-dev` already pulls the current openssl in there and nothing pulls either. The set
   is kept to what was reported rather than a blanket `apk upgrade`, which would also drag sqlite-libs
@@ -369,6 +369,10 @@ simplifying an instruction: each item below is load bearing, and the build or th
   serving 1.2.1-r0 and 8.23.0-r0, with no newer base tag to move to. zlib reached the php and rust sets
   the same way, when `php:8.5.12-fpm-alpine3.24`, `rust:1.100.0-alpine3.24` and `alpine:3.24.4` all
   still shipped 1.3.2-r1 against an index serving 1.4-r0, the release that fixes CVE-2026-4738.
+  libxml2 joined the php set when `php:8.5.12-fpm-alpine3.24` still shipped 2.13.9-r2 against an index
+  serving 2.13.9-r5, and libcrypto3 and libssl3 joined the rust set when `rust:1.100.0-alpine3.24` and
+  `alpine:3.24.4` still shipped 3.5.9-r0 against an index serving 3.5.9-r1, both with no newer base tag
+  to move to.
 - **The gate runs two vulnerability scanners.** Trivy reads the distro security database, Grype
   cross-references upstream advisories and Go module data. Neither is a superset: Grype caught a HIGH
   in the Go stdlib of a vendored binary that Trivy reported clean on the same image. An accepted
