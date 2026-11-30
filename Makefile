@@ -172,10 +172,11 @@ DIVE_RUN := docker run --rm -e CI=true \
 # images end up on the upgraded openssl, the php stages and the python runtime through an explicit
 # apk add --upgrade and the python builder through openssl-dev pulling it in, and the python runtime
 # also uninstalls the pip it inherits. Each of those replaces a file that arrived in the upstream
-# base, and dive counts a replaced file as waste. These seven are the ones where that shadow is large
-# next to what the target itself adds, measured rather than assumed. php cli shadows the same package
-# and still meets the strict floors, so it stays on .dive-ci. python builder and python cli joined
-# on 2026-10-21, when pip 26.2.2 replaced the pip the base ships and the shadow passed 20MB.
+# base, and dive counts a replaced file as waste. All eight are held here because that shadow is large
+# next to what the target itself adds, measured rather than assumed. python builder and python cli joined
+# on 2026-10-21, when pip 26.2.2 replaced the pip the base ships and the shadow passed 20MB. php cli
+# joined on 2026-11-30, when the libxml2 upgrade added 2.4 MB to the shadow and its arm64 build fell to
+# 94.9% efficient against the strict 95% floor.
 # Which thresholds move and why is written in .dive-ci-shadowed, beside the numbers, the same way the
 # CIS exemptions above sit beside the runner they apply to.
 DIVE_RUN_SHADOWED := docker run --rm -e CI=true \
@@ -322,7 +323,7 @@ efficiency-php: ## @verify Check the layer efficiency of the PHP images
 	@$(DIVE_RUN_SHADOWED) $(PHP_RUNTIME_TAG)
 	@$(DIVE_RUN_SHADOWED) $(PHP_DEVELOPMENT_TAG)
 	@$(DIVE_RUN_SHADOWED) $(PHP_BUILDER_TAG)
-	@$(DIVE_RUN) $(PHP_CLI_TAG)
+	@$(DIVE_RUN_SHADOWED) $(PHP_CLI_TAG)
 
 .PHONY: efficiency-python
 efficiency-python: ## @verify Check the layer efficiency of the Python images

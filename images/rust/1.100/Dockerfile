@@ -11,7 +11,7 @@ LABEL org.opencontainers.image.url="https://github.com/gustavofreze/docker-image
       org.opencontainers.image.description="Rust 1.100 Cargo and musl toolchain for application builder stages" \
       org.opencontainers.image.documentation="https://github.com/gustavofreze/docker-images/blob/main/images/rust/README.md"
 
-RUN apk add --no-cache --upgrade zlib \
+RUN apk add --no-cache --upgrade libcrypto3 libssl3 zlib \
     && addgroup -g 1000 app \
     && adduser -u 1000 -G app -D -h /app app
 
@@ -35,7 +35,7 @@ RUN rustup component add clippy rustfmt \
 
 FROM alpine:3.24.4 AS rootfs
 
-RUN apk add --no-cache --upgrade zlib \
+RUN apk add --no-cache --upgrade libcrypto3 libssl3 zlib \
     && addgroup -g 1000 app \
     && adduser -u 1000 -G app -D -h /app app
 
