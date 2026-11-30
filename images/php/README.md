@@ -18,10 +18,10 @@ project Makefile invokes.
 
 | Tag                      | Alias             | Purpose                                                         |
 |:-------------------------|:------------------|:----------------------------------------------------------------|
-| `8.5-runtime-1.0.11`     | `8.5-runtime`     | Production PHP-FPM runtime.                                     |
-| `8.5-development-1.0.11` | `8.5-development` | Local development: runtime plus Xdebug, Composer, bash, git.    |
-| `8.5-builder-1.0.11`     | `8.5-builder`     | Composer toolchain for the builder stage of a production image. |
-| `8.5-cli-1.0.11`         | `8.5-cli`         | Makefile tooling: Composer, Xdebug coverage, linters, docker.   |
+| `8.5-runtime-1.0.12`     | `8.5-runtime`     | Production PHP-FPM runtime.                                     |
+| `8.5-development-1.0.12` | `8.5-development` | Local development: runtime plus Xdebug, Composer, bash, git.    |
+| `8.5-builder-1.0.12`     | `8.5-builder`     | Composer toolchain for the builder stage of a production image. |
+| `8.5-cli-1.0.12`         | `8.5-cli`         | Makefile tooling: Composer, Xdebug coverage, linters, docker.   |
 
 Every tag is `<upstream-minor>-<target>-<version>`. There is no bare tag and `latest` is forbidden.
 
@@ -32,7 +32,7 @@ Every tag is `<upstream-minor>-<target>-<version>`. There is no bare tag and `la
 
 All four are built from one multi-target
 [Dockerfile](https://github.com/gustavofreze/docker-images/blob/main/images/php/8.5/Dockerfile), pinned to
-`php:8.5.12-fpm-alpine3.24`. Every tool it adds is pinned there too.
+`php:8.5.13-fpm-alpine3.24`. Every tool it adds is pinned there too.
 
 ## Image variants
 
@@ -95,19 +95,19 @@ A project consumes the base in two thin files and adds only its own dependencies
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM gustavofreze/php:8.5-development-1.0.11
+FROM gustavofreze/php:8.5-development-1.0.12
 COPY ./ /var/www/html
 ```
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM gustavofreze/php:8.5-builder-1.0.11 AS builder
+FROM gustavofreze/php:8.5-builder-1.0.12 AS builder
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 COPY ./ ./
 RUN composer dump-autoload --optimize --classmap-authoritative
 
-FROM gustavofreze/php:8.5-runtime-1.0.11
+FROM gustavofreze/php:8.5-runtime-1.0.12
 COPY --from=builder --chown=www-data:www-data /var/www/html /var/www/html
 ```
 
@@ -118,13 +118,13 @@ The `cli` image is invoked directly and never appears in a Dockerfile.
 To install the project dependencies, run:
 
 ```shell
-docker run --rm -v "$(pwd)":/var/www/html gustavofreze/php:8.5-cli-1.0.11 composer install
+docker run --rm -v "$(pwd)":/var/www/html gustavofreze/php:8.5-cli-1.0.12 composer install
 ```
 
 To check the code style, run:
 
 ```shell
-docker run --rm -v "$(pwd)":/var/www/html gustavofreze/php:8.5-cli-1.0.11 phpcs src/
+docker run --rm -v "$(pwd)":/var/www/html gustavofreze/php:8.5-cli-1.0.12 phpcs src/
 ```
 
 ### As an FPM service
@@ -132,7 +132,7 @@ docker run --rm -v "$(pwd)":/var/www/html gustavofreze/php:8.5-cli-1.0.11 phpcs 
 ```yaml
 services:
     php:
-        image: gustavofreze/php:8.5-development-1.0.11
+        image: gustavofreze/php:8.5-development-1.0.12
         volumes:
             - ./:/var/www/html
         expose:
@@ -175,7 +175,7 @@ exemption of any kind. Every scan in the gate runs bare, and what it reports is 
 To scan a tag yourself, run:
 
 ```shell
-trivy image gustavofreze/php:8.5-cli-1.0.11
+trivy image gustavofreze/php:8.5-cli-1.0.12
 ```
 
 ## License

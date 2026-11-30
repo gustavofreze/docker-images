@@ -4,7 +4,7 @@ FROM composer:2.11.0 AS composer
 
 FROM docker:29.9.2-cli-alpine3.24 AS docker-cli
 
-FROM php:8.5.12-fpm-alpine3.24 AS builder
+FROM php:8.5.13-fpm-alpine3.24 AS builder
 
 LABEL org.opencontainers.image.url="https://github.com/gustavofreze/docker-images" \
       org.opencontainers.image.title="gustavofreze/php-builder" \
@@ -15,7 +15,7 @@ LABEL org.opencontainers.image.url="https://github.com/gustavofreze/docker-image
       org.opencontainers.image.description="PHP 8.5 Composer build toolchain for application builder stages" \
       org.opencontainers.image.documentation="https://github.com/gustavofreze/docker-images/blob/main/images/php/README.md"
 
-RUN apk add --no-cache --upgrade brotli-libs curl libcrypto3 libcurl libssl3 openssl zlib \
+RUN apk add --no-cache --upgrade brotli-libs curl libcrypto3 libcurl libssl3 libxml2 openssl zlib \
     && apk add --no-cache ca-certificates git unzip libzip \
     && apk add --no-cache --virtual .build-deps ${PHPIZE_DEPS} linux-headers libzip-dev \
     && docker-php-ext-install -j"$(nproc)" bcmath pdo_mysql zip \
@@ -81,7 +81,7 @@ COPY --chmod=755 bin/phpmd /usr/local/bin/phpmd
 COPY conf/xdebug.ini ${PHP_INI_DIR}/conf.d/zz-gustavofreze-30-xdebug.ini
 COPY conf/cli.ini ${PHP_INI_DIR}/conf.d/zz-gustavofreze-90-cli.ini
 
-FROM php:8.5.12-fpm-alpine3.24 AS runtime
+FROM php:8.5.13-fpm-alpine3.24 AS runtime
 
 LABEL org.opencontainers.image.url="https://github.com/gustavofreze/docker-images" \
       org.opencontainers.image.title="gustavofreze/php" \
@@ -92,7 +92,7 @@ LABEL org.opencontainers.image.url="https://github.com/gustavofreze/docker-image
       org.opencontainers.image.description="Hardened non-root PHP 8.5 FPM production runtime" \
       org.opencontainers.image.documentation="https://github.com/gustavofreze/docker-images/blob/main/images/php/README.md"
 
-RUN apk add --no-cache --upgrade brotli-libs curl libcrypto3 libcurl libssl3 openssl zlib \
+RUN apk add --no-cache --upgrade brotli-libs curl libcrypto3 libcurl libssl3 libxml2 openssl zlib \
     && apk add --no-cache ca-certificates libzip \
     && apk add --no-cache --virtual .build-deps ${PHPIZE_DEPS} linux-headers libzip-dev \
     && docker-php-ext-install -j"$(nproc)" bcmath pdo_mysql zip \
