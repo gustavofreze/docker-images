@@ -1,0 +1,78 @@
+# docker-images gate: how a change reaches the registries, through the verification gate.
+# Content from the Makefile gate, the ci, cd and security-rebuild workflows, and the php, python and rust Dockerfiles.
+# Build: python3 ~/.claude/skills/arch-diagrams/scripts/build.py docs/diagrams/docker-images-gate.toml
+
+[diagram]
+name = "docker-images-gate"
+layout = "flow"
+theme = "default"
+title = "Verification gate and publication"
+eyebrow = "docker-images · gate"
+description = """How a change reaches the registries: a pull request runs the version guard and the gate in CI, the \
+merge runs the gate again in CD and publishes the versioned tag and its alias to Docker Hub and GitHub Packages in one \
+step, with their attestations, and a monthly rebuild repoints the aliases."""
+
+[focal]
+name = "Verification gate"
+kind = "verification gate"
+subtitle = "make review, six stages on amd64 and arm64"
+groups = [
+  ["Lint", "hadolint, ShellCheck"],
+  ["Build", "Four targets"],
+  ["Scan", "Trivy and Grype"],
+  ["Audit", "Dockle, CIS benchmark"],
+  ["Efficiency", "dive, layer waste"],
+  ["Smoke", "Throwaway containers"],
+]
+
+[[callers]]
+name = "Pull request"
+tech = "github actions"
+kind = "github action"
+note = ["CI: version guard,", "then the gate"]
+pairs = [{ kind = "caller", ask = "Runs in CI", one_way = true, steps = [1] }]
+
+[[callers]]
+name = "Merge to main"
+tech = "github actions"
+kind = "github action"
+note = ["CD: the gate again,", "then publication"]
+pairs = [{ kind = "caller", ask = "Runs in CD", one_way = true, steps = [2] }]
+
+[[callers]]
+name = "Monthly rebuild"
+kind = "scheduler"
+note = ["Aliases repointed,", "published tags scanned"]
+pairs = [{ kind = "caller", ask = "First of the month", one_way = true, transport = "async", steps = [] }]
+
+# One publication step forks to both registries: one label and one badge, two arrows.
+[[dependencies]]
+name = "Docker Hub"
+tech = "docker"
+kind = "registry"
+note = ["gustavofreze/php,", "python and rust"]
+pairs = [{ kind = "call", ask = "Tag and alias", steps = [3] }]
+
+[[dependencies]]
+name = "GitHub Packages"
+tech = "github"
+kind = "registry"
+note = ["ghcr.io/gustavofreze,", "the same tags"]
+pairs = [{ kind = "call", ask = "", steps = [] }]
+
+[[below]]
+name = "Attestations"
+kind = "attestation"
+note = ["Provenance, SBOM,", "OpenVEX analysis"]
+style = "store"
+transport = "http"
+label = "Attached to every tag"
+step = 4
+
+[legend]
+focal = "Verification gate"
+card = "Trigger or registry"
+store = "Evidence"
+req = "Step"
+async = "Scheduled"
+bsync = "Order of the steps"
