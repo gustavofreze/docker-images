@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 
-FROM composer:2.11.0 AS composer
+FROM composer:2.11.3 AS composer
 
-FROM docker:29.9.2-cli-alpine3.24 AS docker-cli
+FROM docker:29.10.1-cli-alpine3.24 AS docker-cli
 
 FROM php:8.5.13-fpm-alpine3.24 AS builder
 
