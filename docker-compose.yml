@@ -12,7 +12,7 @@ services:
     dive:
         image: wagoodman/dive:v0.13.1
     grype:
-        image: anchore/grype:v0.121.3
+        image: anchore/grype:v0.122.1
     trivy:
         image: aquasec/trivy:0.76.2
     dockle:
