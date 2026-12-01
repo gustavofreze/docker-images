@@ -18,10 +18,10 @@ project Makefile invokes.
 
 | Tag                       | Alias              | Purpose                                                       |
 |:--------------------------|:-------------------|:--------------------------------------------------------------|
-| `3.14-runtime-1.0.12`     | `3.14-runtime`     | Production interpreter. No compiler, no installer, no Poetry. |
-| `3.14-development-1.0.12` | `3.14-development` | Local development: runtime plus Poetry, debugpy, bash, git.   |
-| `3.14-builder-1.0.12`     | `3.14-builder`     | Poetry and the C toolchain for the builder stage of an image. |
-| `3.14-cli-1.0.12`         | `3.14-cli`         | Makefile tooling: Poetry, git, bash, curl.                    |
+| `3.14-runtime-1.0.13`     | `3.14-runtime`     | Production interpreter. No compiler, no installer, no Poetry. |
+| `3.14-development-1.0.13` | `3.14-development` | Local development: runtime plus Poetry, debugpy, bash, git.   |
+| `3.14-builder-1.0.13`     | `3.14-builder`     | Poetry and the C toolchain for the builder stage of an image. |
+| `3.14-cli-1.0.13`         | `3.14-cli`         | Makefile tooling: Poetry, git, bash, curl.                    |
 
 Every tag is `<upstream-minor>-<target>-<version>`. There is no bare tag and `latest` is forbidden.
 
@@ -80,18 +80,18 @@ A project consumes the base in two thin files and adds only its own dependencies
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM gustavofreze/python:3.14-development-1.0.12
+FROM gustavofreze/python:3.14-development-1.0.13
 COPY ./ /app
 ```
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM gustavofreze/python:3.14-builder-1.0.12 AS builder
+FROM gustavofreze/python:3.14-builder-1.0.13 AS builder
 COPY pyproject.toml poetry.lock ./
 RUN poetry install --no-root --only main
 COPY ./ ./
 
-FROM gustavofreze/python:3.14-runtime-1.0.12
+FROM gustavofreze/python:3.14-runtime-1.0.13
 COPY --from=builder --chown=app:app /app /app
 CMD ["python3", "-m", "your_application"]
 ```
@@ -106,13 +106,13 @@ The `cli` image is invoked directly and never appears in a Dockerfile.
 To install the project dependencies, run:
 
 ```shell
-docker run --rm -v "$(pwd)":/app gustavofreze/python:3.14-cli-1.0.12 poetry install
+docker run --rm -v "$(pwd)":/app gustavofreze/python:3.14-cli-1.0.13 poetry install
 ```
 
 To execute a script, run:
 
 ```shell
-docker run --rm -v "$(pwd)":/app gustavofreze/python:3.14-cli-1.0.12 python3 your-script.py
+docker run --rm -v "$(pwd)":/app gustavofreze/python:3.14-cli-1.0.13 python3 your-script.py
 ```
 
 The rules that hold across every family live in the
@@ -141,7 +141,7 @@ image is genuinely affected. A scanner that reads it applies the analysis on its
 To scan a tag with the analysis applied, run:
 
 ```shell
-trivy image --vex oci gustavofreze/python:3.14-runtime-1.0.12
+trivy image --vex oci gustavofreze/python:3.14-runtime-1.0.13
 ```
 
 `affected` statements are reported, not silenced, which is the point: the risk is disclosed rather than hidden. The

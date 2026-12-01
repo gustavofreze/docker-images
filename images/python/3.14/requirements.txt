@@ -4,4 +4,4 @@
 # tree behind these two lines. Nothing in that tree moves on its own, so regenerate it whenever a pin
 # here moves.
 pip==26.3
-poetry==2.5.1
+poetry==2.5.2
