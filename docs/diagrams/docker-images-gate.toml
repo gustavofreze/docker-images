@@ -43,7 +43,7 @@ pairs = [{ kind = "caller", ask = "Runs in CD", one_way = true, steps = [2] }]
 name = "Monthly rebuild"
 kind = "scheduler"
 note = ["Aliases repointed,", "published tags scanned"]
-pairs = [{ kind = "caller", ask = "First of the month", one_way = true, transport = "async", steps = [] }]
+pairs = [{ kind = "caller", ask = "Runs every month", one_way = true, transport = "async", steps = [2] }]
 
 # One publication step forks to both registries: one label and one badge, two arrows.
 [[dependencies]]
@@ -51,7 +51,7 @@ name = "Docker Hub"
 tech = "docker"
 kind = "registry"
 note = ["gustavofreze/php,", "python and rust"]
-pairs = [{ kind = "call", ask = "Tag and alias", steps = [3] }]
+pairs = [{ kind = "call", ask = "Publishes tag, alias", steps = [3] }]
 
 [[dependencies]]
 name = "GitHub Packages"
@@ -76,3 +76,4 @@ store = "Evidence"
 req = "Step"
 async = "Scheduled"
 bsync = "Order of the steps"
+basync = "Scheduled step"
