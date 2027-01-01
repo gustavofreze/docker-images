@@ -188,7 +188,7 @@ jobs:
 
       - name: Open an issue only when something can be fixed
         if: steps.remediable.outputs.found == 'true'
-        uses: peter-evans/create-issue-from-file@fca9117c27cdc29c6c4db3b86c48e4115a786710 # v6
+        uses: peter-evans/create-issue-from-file@5e825b443e5030d175b69ded68a4ad8c08df6a8d # v6
         with:
           title: "Remediable findings in ${{ matrix.family }}:${{ matrix.tag }}"
           content-filepath: ${{ steps.remediable.outputs.report }}
